@@ -1,0 +1,9 @@
+# Code owners are automatically requested for review on matching files.
+# Pair this with "Require review from Code Owners" in the branch ruleset
+# so sensitive files cannot be merged without an owner's approval (CICD-SEC-1).
+
+# Everything:
+*                       @andrewromanchukk
+
+# Pipeline definitions are especially sensitive (poisoned-pipeline risk):
+/.github/               @andrewromanchukk

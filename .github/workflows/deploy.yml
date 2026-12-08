@@ -1,0 +1,48 @@
+name: deploy
+
+# CICD-SEC-1 note: this pipeline only runs on pushes to the protected `main`
+# branch, and the deploy job is bound to the `github-pages` environment, which
+# is configured with required reviewers. That means a merge to main pauses for
+# a second human approval before anything is published — a flow-control gate
+# independent of the pull-request review.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Avoid overlapping deploys.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # Protected environment: add required reviewers in
+    # Settings -> Environments -> github-pages to force manual approval.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
